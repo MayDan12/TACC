@@ -7,7 +7,9 @@ import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
+  Building2,
   CheckCircle2,
+  ChevronDown,
   Church,
   Clock,
   Heart,
@@ -34,6 +36,9 @@ type MemberFormData = {
   email: string;
   phonenumber: string;
   address: string;
+  city: string;
+  province: string;
+  postalCode: string;
 };
 
 type SubmissionStatus =
@@ -46,7 +51,26 @@ const initialFormData: MemberFormData = {
   email: "",
   phonenumber: "",
   address: "",
+  city: "",
+  province: "",
+  postalCode: "",
 };
+
+const CANADIAN_PROVINCES = [
+  "Alberta",
+  "British Columbia",
+  "Manitoba",
+  "New Brunswick",
+  "Newfoundland and Labrador",
+  "Northwest Territories",
+  "Nova Scotia",
+  "Nunavut",
+  "Ontario",
+  "Prince Edward Island",
+  "Quebec",
+  "Saskatchewan",
+  "Yukon",
+] as const;
 
 const highlights = [
   {
@@ -75,7 +99,9 @@ export default function JoinUsPage() {
   const [status, setStatus] = useState<SubmissionStatus>({ type: "idle" });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -93,13 +119,19 @@ export default function JoinUsPage() {
       Email: formData.email.trim(),
       "Phone Number": formData.phonenumber.trim(),
       Address: formData.address.trim(),
+      City: formData.city.trim(),
+      Province: formData.province.trim(),
+      "Postal Code": formData.postalCode.trim().toUpperCase(),
     };
 
     if (
       !payload["Full Name"] ||
       !payload["Email"] ||
       !payload["Phone Number"] ||
-      !payload["Address"]
+      !payload["Address"] ||
+      !payload["City"] ||
+      !payload["Province"] ||
+      !payload["Postal Code"]
     ) {
       setStatus({
         type: "error",
@@ -398,21 +430,100 @@ export default function JoinUsPage() {
                       htmlFor="address"
                       className="block text-sm font-semibold mb-2 text-foreground"
                     >
-                      Address <span className="text-destructive">*</span>
+                      Street Address{" "}
+                      <span className="text-destructive">*</span>
                     </label>
                     <div className="relative">
-                      <MapPin className="pointer-events-none absolute left-3.5 top-3.5 w-4 h-4 text-muted-foreground" />
-                      <textarea
+                      <MapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <input
+                        type="text"
                         id="address"
                         name="address"
                         autoComplete="street-address"
-                        rows={3}
                         value={formData.address}
                         onChange={handleChange}
                         disabled={isSubmitting}
                         required
-                        placeholder="Street address, city, province, postal code"
-                        className="w-full pl-10 pr-4 py-3 border border-border rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none disabled:opacity-60"
+                        placeholder="123 Main St, Apt 4B"
+                        className="w-full pl-10 pr-4 py-3 border border-border rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-60"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <div>
+                      <label
+                        htmlFor="city"
+                        className="block text-sm font-semibold mb-2 text-foreground"
+                      >
+                        City <span className="text-destructive">*</span>
+                      </label>
+                      <div className="relative">
+                        <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <input
+                          type="text"
+                          id="city"
+                          name="city"
+                          autoComplete="address-level2"
+                          value={formData.city}
+                          onChange={handleChange}
+                          disabled={isSubmitting}
+                          required
+                          placeholder="North York"
+                          className="w-full pl-10 pr-4 py-3 border border-border rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-60"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="province"
+                        className="block text-sm font-semibold mb-2 text-foreground"
+                      >
+                        Province <span className="text-destructive">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="province"
+                          name="province"
+                          autoComplete="address-level1"
+                          value={formData.province}
+                          onChange={handleChange}
+                          disabled={isSubmitting}
+                          required
+                          className="w-full appearance-none pl-4 pr-9 py-3 border border-border rounded-xl bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-60"
+                        >
+                          <option value="" disabled>
+                            Select province
+                          </option>
+                          {CANADIAN_PROVINCES.map((prov) => (
+                            <option key={prov} value={prov}>
+                              {prov}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="postalCode"
+                        className="block text-sm font-semibold mb-2 text-foreground"
+                      >
+                        Postal Code <span className="text-destructive">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="postalCode"
+                        name="postalCode"
+                        autoComplete="postal-code"
+                        value={formData.postalCode}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        required
+                        placeholder="M3H 5X2"
+                        className="w-full px-4 py-3 border border-border rounded-xl bg-background text-foreground placeholder:text-muted-foreground uppercase focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-60"
                       />
                     </div>
                   </div>
